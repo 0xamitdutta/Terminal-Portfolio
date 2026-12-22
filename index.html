@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amit Dutta · Terminal Portfolio</title>
+<style>
+:root{color-scheme:dark;--lime:#d6ff72;--line:#42463c}
+*{box-sizing:border-box}
+body{margin:0;background:#171a15;color:#eeeee5;font:16px/1.55 Menlo,Consolas,monospace}
+main{max-width:1080px;margin:auto;padding:32px clamp(20px,5vw,72px) 60px}
+.hero{padding:clamp(44px,8vw,92px) 0 48px}
+h1{font:normal clamp(72px,13vw,154px)/.95 Georgia,serif;letter-spacing:-.075em;margin:14px 0 0}
+h1 i{color:var(--lime);font-weight:normal}
+small{color:#bdc2b5}
+.console{background:#10130f;border:1px solid var(--line);box-shadow:6px 6px 0 #292e24}
+.bar{background:#292e24;padding:10px 18px;color:#c5cabc;font-size:.8rem}
+.screen{padding:clamp(18px,4vw,38px)}
+h2{font-size:1rem;color:var(--lime);font-weight:500;margin:0}
+p{max-width:65ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{border:1px solid #596149;background:transparent;color:#e3e8d8;font:inherit;padding:6px 12px;cursor:pointer}
+button:hover,button:focus-visible{background:var(--lime);color:#171a15}
+form{display:flex;align-items:baseline;border-top:1px dashed var(--line);padding-top:18px}
+.profiles{gap:24px;margin:24px 0 0}
+.profiles a{color:var(--lime);text-underline-offset:4px}
+.user{color:#448eff}.path{color:#ad89ff}
+.entry{position:relative;flex:1;min-width:0;margin-left:1ch}
+input{width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;border-radius:0}
+#command:focus{outline:none}
+input::placeholder{color:#a3aa99;text-indent:1.5ch}
+input:placeholder-shown{caret-color:transparent}
+input:focus:placeholder-shown + i{position:absolute;pointer-events:none;left:0;top:.2em;width:1ch;height:1.1em;background:#ddd;animation:blink 1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){input:focus:placeholder-shown + i{animation:none}}
+#result{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+#result:not(:empty){margin-bottom:1em}
+#result strong,#result a{color:var(--lime)}
+.binary-sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+body{isolation:isolate}
+.binary-column{position:absolute;top:0;color:rgba(214,255,114,.16);font:13px/42px Menlo,monospace;white-space:pre;text-align:center;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.binary-column{animation:none}}
+.layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:1fr 2fr;align-items:start}
+main{min-width:0;width:100%;padding-inline:clamp(20px,3vw,48px)}
+h1{font-size:clamp(72px,9vw,140px)}
+.badge-rig{justify-self:center;width:clamp(190px,19vw,276px);transform-origin:50% 0;transform:rotate(0deg);animation:badge-arrival 1.85s both}
+.badge-anchor{justify-self:center;min-width:0}
+.badge{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.badge.dragging{cursor:grabbing}
+.strap{display:block;width:100%;height:max(60px,calc(55vh - clamp(107px,10.7vw,155px) - 53px));overflow:visible;pointer-events:none}
+.clip{position:relative;z-index:1;width:14px;height:28px;margin:-3px auto -12px;border:3px solid #aeb1a8;border-radius:6px;background:linear-gradient(90deg,#3e423a,#888c80,#393c35);box-shadow:1px 2px 2px #14171080}
+.badge{margin:0;padding:12px;border:1px solid #ededda;border-radius:15px;color:#20251e;background:#e6e8dc;box-shadow:0 15px 30px #070a0680}
+.badge::before{content:"";display:block;width:44px;height:7px;margin:0 auto 13px;border-radius:6px;background:#292e26;box-shadow:inset 1px 1px 2px #111}
+.badge img{display:block;width:100%;aspect-ratio:4/4.5;object-fit:cover;object-position:center 40%;border-radius:6px}
+.badge figcaption{padding:10px 3px 4px;border-bottom:5px solid #a5cb60}
+.badge strong{display:block;font:600 clamp(22px,2.1vw,31px)/1.2 Georgia,serif}
+.badge small{font-size:11px;color:#424939}
+.badge{position:relative;perspective:850px}
+.badge-faces{position:relative;transform-style:preserve-3d;transition:transform .5s ease}
+.badge.flipped .badge-faces{transform:rotateY(180deg)}
+.badge-front,.badge-back{margin:0;backface-visibility:hidden}
+.badge-back{position:absolute;inset:0;transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;gap:8px;background:#22291f;color:#f0f2e7;border-radius:6px;padding:10%;line-height:1.25}
+.badge-back p{margin:0;font:clamp(16px,1.8vw,26px)/1.15 Georgia,serif}
+.badge-back small{color:var(--lime)}
+.flip-control,.flip-control:hover,.flip-control:focus-visible{position:absolute;inset:0;z-index:1;border:0;background:transparent;color:#343c2c;border-radius:inherit;cursor:inherit}
+.flip-control span{position:absolute;top:4px;right:7px;font-size:10px}
+.flip-control:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.badge-faces{transition:none}}
+@keyframes badge-arrival{
+  0%{transform:translateY(-115%) rotate(-9deg);animation-timing-function:ease-in}
+  43%{transform:translateY(0) rotate(6deg);animation-timing-function:ease-out}
+  64%{transform:rotate(-6deg)}
+  82%{transform:rotate(-1deg)}
+  100%{transform:rotate(0deg)}
+}
+@media(max-width:720px){
+  .layout{grid-template-columns:1fr}
+  .badge-anchor{position:relative;margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
+  .badge-anchor::before{content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:40px;height:3px;border-radius:2px;background:#788369}
+  .badge-rig{width:148px}
+  .badge::before{margin-bottom:22px}
+  .flip-control span{top:17px;left:0;right:0;text-align:center}
+  .strap{height:32px}
+  .badge{padding:8px}
+  .badge img{aspect-ratio:1.28}
+  main{padding-top:22px}
+  nav[aria-label="Commands"] button{min-height:44px}
+}
+@media(max-width:480px){
+  .console form{flex-direction:column;align-items:stretch;gap:4px}
+  .console .entry{flex:none;margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.badge-rig{animation:none}}
+.project-group,.timeline{white-space:normal}
+.project-group h3{margin:1.6em 0 .6em;color:#c1c8b8;font-size:.9rem}
+.project-group h4{margin:1em 0 .25em;color:var(--lime);font-size:1rem}
+.project-group p{margin:.25em 0}
+.timeline img{width:24px;height:24px;object-fit:contain;background:white;border-radius:4px;padding:2px}
+.timeline{list-style:none;margin:1em 0;padding:0 0 0 1em;border-left:1px solid #596149}
+.timeline li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:10px;position:relative;margin:0 0 1em}
+.timeline li::before{content:"";position:absolute;left:calc(-1em - 4px);top:.5em;width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.timeline small{grid-column:2}
+.question{border:0;padding:0;background:transparent;color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+.shortcuts{display:block;margin-top:10px;font-size:.72rem}
+</style>
+</head>
+<body><div class="binary-sky" aria-hidden="true"></div>
+<div class="layout">
+<div class="badge-anchor"><aside class="badge-rig" aria-label="Portfolio ID card">
+<svg class="strap" aria-hidden="true" viewBox="-50 0 100 100" preserveAspectRatio="none" fill="none">
+<defs><path id="strap-line" d="M0 0 V100" vector-effect="non-scaling-stroke"/></defs>
+<use href="#strap-line" stroke="#414a37" stroke-width="24"/>
+<use href="#strap-line" stroke="#566048" stroke-width="18"/>
+<use href="#strap-line" stroke="#636f53" stroke-width="17" stroke-dasharray="1 3"/>
+</svg><div class="clip" aria-hidden="true"></div>
+<div class="badge">
+<button class="flip-control" type="button" aria-label="Flip ID card" aria-pressed="false"><span>Flip card</span></button>
+<div class="badge-faces"><figure class="badge-front"><img draggable="false" src="portrait.jpg" alt="Amit Dutta in a dark suit">
+<figcaption><strong>Amit Dutta</strong><small>Software Engineer</small></figcaption></figure>
+<div class="badge-back" aria-hidden="true"><small>Currently tinkering</small><p>A terminal you can type in. A lanyard you can grab.</p><small>My portfolio is my playground.</small></div>
+</div></div>
+</aside></div><main>
+<section class="hero"><small>Software engineering · London, UK</small><h1>Amit <i>Dutta.</i></h1>
+<p>I’m a Forward Deployed Software Engineer at Fin. I build AI agents and the data pipelines they rely on.</p>
+<nav class="profiles" aria-label="Contact and profiles">
+<a target="_blank" rel="noopener noreferrer" href="mailto:amitdutta2406@gmail.com">Email</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/0xamitdutta">GitHub</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/amitdutta24/">LinkedIn</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/itsamitdutta/">Instagram</a>
+</nav></section>
+<section class="console" aria-label="Portfolio terminal">
+<div class="bar">amit@portfolio &nbsp; / &nbsp; interactive shell</div>
+<div class="screen"><h2>Welcome to my terminal.</h2>
+<p>Select a command, type <code>ls</code> to browse folders, or ask about my work. Try <button class="question">What did you build at Google?</button></p>
+<nav aria-label="Commands"><button>whoami</button><button>projects</button><button>experience</button><button>skills</button><button>education</button><button>resume</button><button>help</button></nav>
+<div id="result" aria-live="polite"></div>
+<form autocomplete="off"><label for="command"><span class="user">amit@dutta</span>:<span class="path">~</span>$</label>
+<span class="entry"><input id="command" aria-label="Portfolio command. Type help or press Enter to list commands." placeholder="Type a command…" spellcheck="false" autocapitalize="none"><i aria-hidden="true"></i></span>
+</form><small class="shortcuts">Tab completes a command · ↑ recalls the last entry<span id="skip-hint" hidden> · Esc shows the full answer</span></small></div></section></main></div>
+<script src="badge.js"></script>
+<script>
+const sky = document.querySelector('.binary-sky');
+function populateSky() {
+  const rows = Math.ceil(window.innerHeight / 42) + 1;
+  const count = Math.ceil(window.innerWidth / 74);
+  const columns = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const column = document.createElement('span');
+    const bits = Array.from({ length: rows }, () => Math.random() < 0.5 ? '0' : '1');
+    column.className = 'binary-column';
+    column.textContent = bits.concat(bits).join('\n');
+    column.style.left = ((i + Math.random() * 0.65) / count * 100) + '%';
+    const duration = rows * (1.8 + Math.random() * 1.4);
+    column.style.animationDuration = duration + 's';
+    column.style.animationDelay = -Math.random() * duration + 's';
+    columns.append(column);
+  }
+  sky.replaceChildren(columns);
+}
+populateSky();
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(populateSky, 150);
+});
+const projects = {
+  "Fin": [
+    [
+      "Customer AI automation roadmaps",
+      "I built an AI agent on Fin’s internal AI platform. Its agentic workflow analyzes account data and generates spreadsheets and presentations that teams use to build customer AI automation roadmaps.",
+      "It cut roadmap preparation time by 95% across 50+ enterprise accounts and supported 100+ customer-facing teams."
+    ],
+    [
+      "Knowledge-base ingestion pipeline",
+      "I designed an Airflow and Snowflake pipeline to ingest knowledge-base documents across US, EU, and Australian environments.",
+      "It processed 20,000+ documents from 30 enterprise workspaces for AI analysis to identify gaps in customer support content."
+    ],
+    [
+      "Enterprise AI agent deployments",
+      "I designed agent architectures, integrated enterprise APIs, evaluated agent behavior, and investigated failures before rollout.",
+      "I led five enterprise AI agent deployments from design through production."
+    ]
+  ],
+  "Meta": [
+    [
+      "Fault injection dashboard",
+      "I built a React dashboard that used GraphQL APIs to show engineers where distributed systems failed during fault injection experiments.",
+      "It made failure details visible on a platform used by 5,000+ engineers running 10,000+ experiments daily."
+    ],
+    [
+      "Infrastructure debugging agent",
+      "I built an LLM-powered agent that analyzed failed infrastructure experiments and suggested fixes directly in engineers’ IDEs.",
+      "It cut average debugging time from 30 minutes to 5 minutes per failure."
+    ]
+  ],
+  "Google": [
+    [
+      "Nursing shift handovers · Manipal Hospitals",
+      "I built a production application that uses Gemini on Vertex AI to turn clinical notes into structured ISBAR handovers for nurses changing shifts.",
+      "It reduced handover time by more than 70% across 23 hospitals serving over 5,000 nurses daily."
+    ],
+    [
+      "Navi model playground",
+      "I designed and built Navi with React, Flask, and Vertex AI so users could try Gemini, Codestral, and OpenAI models, adjust model parameters, and revisit their chat history.",
+      "More than 100 beta users adopted the playground, with consistent five-second response times."
+    ],
+    [
+      "Vehicle manual search",
+      "I built a multimodal retrieval-augmented generation application with Vertex AI, React, and Flask. Technicians could ask questions and check each answer against the cited manual pages and images.",
+      "The application supported over 300 technicians searching more than 1,000 vehicle manuals, with up to 90% accuracy."
+    ]
+  ]
+};
+const experience = [
+  [
+    "fin.png",
+    "Fin · Forward Deployed Software Engineer",
+    "May 2026 – present · London, UK"
+  ],
+  [
+    "meta.jpg",
+    "Meta · Software Engineer, Full Stack",
+    "Sep 2025 – Feb 2026 · London, UK"
+  ],
+  [
+    "google.png",
+    "Google · Software Cloud Engineer",
+    "Jul 2022 – Jul 2025 · Bangalore, India"
+  ],
+  [
+    "oracle.png",
+    "Oracle · Software Engineering Intern",
+    "Jan 2022 – Jun 2022 · Bangalore, India"
+  ],
+  [
+    "samsung.png",
+    "Samsung Research Institute Bangalore · Software Engineering Intern",
+    "May 2021 – Jul 2021 · Bangalore, India"
+  ]
+];
+const commands = new Map([
+  ['whoami', 'I’m Amit Dutta, a software engineer in London. At Fin, I take enterprise AI agents from solution design through evaluation and production rollout. Previously, I built infrastructure tools at Meta and AI applications at Google.'],
+  ['skills', `Languages
+Python, TypeScript, JavaScript, C++, SQL
+
+AI and machine learning
+LLMs, AI agents, RAG, tool calling, LLM evaluations, Vertex AI
+
+Frameworks and runtimes
+React.js, Next.js, FastAPI, Flask, Node.js
+
+Data and storage
+PostgreSQL, Snowflake, BigQuery, Redis, MongoDB
+
+Infrastructure
+GCP, AWS, Docker, Kubernetes, Airflow, Kafka, Git`],
+  ['education', `B.Tech in Computer Science
+Birla Institute of Technology, Mesra, Ranchi
+2018–2022 · GPA 8.65/10`],
+  ['help', `whoami      View profile
+projects    Explore selected work
+experience  View employment history
+skills      Browse technical skills
+education   View degree
+resume      View my résumé
+contact     Open contact links
+ls          List portfolio folders
+cd          Show a section in place (cd projects)
+clear       Clear terminal output`]
+]);
+const input = document.querySelector('#command');
+const result = document.querySelector('#result');
+input.focus({ preventScroll: true });
+const folders = Array.from(document.querySelectorAll('nav[aria-label="Commands"] button'), button => button.textContent);
+function responseParts(command) {
+  if (command === 'ls') {
+    return [{ text: folders.map(name => name + '/').join('  '), heading: true },
+            { text: '\nType cd projects to show the projects here.' }];
+  }
+  if (command === 'contact') {
+    return Array.from(document.querySelectorAll('.profiles a'), link => [
+      { text: link.textContent, href: link.href }, { text: '\n' }
+    ]).flat();
+  }
+  const response = commands.get(command) ?? 'Unknown command. Type help to see available commands.';
+  if (command === 'help') {
+    return response.split('\n').flatMap((line, index) => {
+      const split = line.indexOf(' ');
+      return [{ text: (index ? '\n' : '') + line.slice(0, split), heading: true },
+              { text: line.slice(split) }];
+    });
+  }
+  return response.split('\n\n').flatMap((paragraph, index) => {
+    const split = paragraph.indexOf('\n');
+    if (split < 0) return [{ text: paragraph }];
+    return [{ text: (index ? '\n\n' : '') + paragraph.slice(0, split), heading: true },
+            { text: paragraph.slice(split) }];
+  });
+}
+function* entryParts(command, projectGroups) {
+  if (command === 'projects') {
+    for (const [company, work] of projectGroups) {
+      const group = document.createElement('section');
+      group.className = 'project-group';
+      result.append(group);
+      yield { text: company, tag: 'h3', parent: group };
+      for (const [title, description, outcome] of work) {
+        yield { text: title, tag: 'h4', parent: group };
+        yield { text: description, tag: 'p', parent: group };
+        yield { text: outcome, tag: 'p', parent: group };
+      }
+    }
+    return;
+  }
+  const timeline = document.createElement('ol');
+  timeline.className = 'timeline';
+  result.append(timeline);
+  for (const [logoFile, role, dates] of experience) {
+    const item = document.createElement('li');
+    const logo = document.createElement('img');
+    logo.src = 'assets/' + logoFile;
+    logo.alt = '';
+    item.append(logo);
+    timeline.append(item);
+    yield { text: role, tag: 'strong', parent: item };
+    yield { text: dates, tag: 'small', parent: item };
+  }
+}
+
+const commandNames = [...commands.keys(), 'experience', 'projects', 'resume', 'contact', 'clear', 'ls', 'cd'];
+const skipHint = document.querySelector('#skip-hint');
+let lastEntry = '';
+let finishStream;
+let streamTimer;
+
+function matchingProjects(question) {
+  const words = question.toLowerCase().match(/[a-z0-9]+/g) || [];
+  const companies = Object.entries(projects).filter(([name]) => words.includes(name.toLowerCase()));
+  const groups = companies.length ? companies : Object.entries(projects);
+  const matches = groups.map(([name, work]) => [name, work.filter(([title]) =>
+    title.toLowerCase().split(/[^a-z0-9]+/).some(word => word.length > 3 && words.includes(word))
+  )]).filter(([, work]) => work.length);
+  if (matches.length) return matches;
+  return words.some(word => ['build', 'built', 'work', 'projects', 'worked', 'did'].includes(word)) ? companies : [];
+}
+
+function run(value) {
+  clearTimeout(streamTimer);
+  input.value = '';
+  const typed = value.trim();
+  lastEntry = typed;
+  finishStream = null;
+  skipHint.hidden = true;
+  const matches = matchingProjects(typed);
+  const projectGroups = matches.length ? matches : Object.entries(projects);
+  let command = matches.length ? 'projects' : /^who\s+am\s+i\??$/i.test(typed) ? 'whoami' : typed.toLowerCase();
+  let navigationError;
+  const cd = /^cd(?:\s+(.*))?$/i.exec(typed);
+  if (cd) {
+    const target = (cd[1] || '').toLowerCase();
+    if (['', '~', '/', '..', '../', '~/'].includes(target)) {
+      command = 'ls';
+    } else {
+      const folder = target.replace(/^(?:~\/|\/|\.\/|\.\.\/)/, '').replace(/\/$/, '');
+      if (folders.includes(folder)) {
+        command = folder;
+      } else {
+        navigationError = 'Unknown folder: ' + target + '. Type ls to see the available folders.';
+      }
+    }
+  }
+  result.replaceChildren();
+  result.setAttribute('aria-busy', 'false');
+  if (command === 'clear') return;
+
+  result.setAttribute('aria-busy', 'true');
+  const prompt = document.createElement('strong');
+  prompt.textContent = '$ ' + typed;
+  result.append(prompt, '\n');
+  if (command === 'resume') {
+    window.open('https://drive.google.com/file/d/1n0ZwvkpiUTfN1PkbnYc0XPPIqiNVPQLM/view?usp=drivesdk', '_blank', 'noopener,noreferrer');
+    result.append('Opening résumé in Google Drive…');
+    result.setAttribute('aria-busy', 'false');
+    return;
+  }
+  let instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const parts = navigationError ? [{ text: navigationError }].values()
+    : command === 'projects' || command === 'experience'
+    ? entryParts(command, projectGroups)
+    : responseParts(command).values();
+  const charactersPerTick = command === 'projects' ? 4 : 1;
+  function streamPart() {
+    const part = parts.next();
+    if (part.done) {
+      finishStream = null;
+      skipHint.hidden = true;
+      result.setAttribute('aria-busy', 'false');
+      return;
+    }
+    const { text, href, heading, tag, parent = result } = part.value;
+    const node = document.createTextNode('');
+    if (tag || href || heading) {
+      const wrapper = document.createElement(tag || (href ? 'a' : 'strong'));
+      if (href) wrapper.href = href;
+      wrapper.append(node);
+      parent.append(wrapper);
+    } else {
+      parent.append(node);
+    }
+    function tick() {
+      node.appendData(text.slice(node.length, instant ? text.length : node.length + charactersPerTick));
+      if (node.length < text.length) {
+        skipHint.hidden = false;
+        finishStream = () => {
+          clearTimeout(streamTimer);
+          instant = true;
+          tick();
+        };
+        streamTimer = setTimeout(tick, 10);
+      } else {
+        streamPart();
+      }
+    }
+    tick();
+  }
+  streamPart();
+}
+input.addEventListener('keydown', event => {
+  if (event.isComposing || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowUp' && lastEntry) {
+    event.preventDefault();
+    input.value = lastEntry;
+    input.setSelectionRange(lastEntry.length, lastEntry.length);
+  }
+  if (event.key === 'Tab' && input.value) {
+    const prefix = input.value.toLowerCase();
+    const candidates = prefix.startsWith('cd ') ? folders.map(name => 'cd ' + name + '/') : commandNames;
+    const options = candidates.filter(name => name.startsWith(prefix));
+    if (options.length === 1 && input.value !== options[0]) {
+      event.preventDefault();
+      input.value = options[0];
+    }
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && finishStream) {
+    event.preventDefault();
+    finishStream();
+  }
+});
+document.querySelector('.question').addEventListener('click', event => run(event.currentTarget.textContent));
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  run(input.value.trim() || 'help');
+});
+document.querySelectorAll('nav button').forEach(button => {
+  button.addEventListener('click', () => run(button.textContent));
+});
+</script></body></html>
